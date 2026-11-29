@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        body{
+            background-color: aliceblue;
+        }
+
+        .error{
+            width:250px;
+            border-radius:5px;
+            text-align: center;
+            color:red;
+            border:1px solid red;
+            padding: 2px;
+        }
+
+        .success{
+            width:250px;
+            border-radius;5px
+            text-align: center;
+            color:green;
+            border:1px solid green;
+            padding 2px;
+        }
+    </style>
+</head>
+<body>
+    {% for category, msg in get_flashed_messages(with_categories=true) %}
+    <p class="{{ category }}">{{msg}}</p>
+    {% endfor %}
+
+    <div class="login">
+        <h1>Login</h1>
+
+        <form action="/login" method="POST">
+            <label for="email">Email</label>
+            <br>
+            <input
+            type="email"
+            name="email"
+            placeholder="Enter Your Email"
+            required>
+
+            <br><br>
+
+            <label for="password">Password</label>
+            <br>
+            <input
+            type="password"
+            name="password"
+            placeholder="Enter Your Password"
+            required>
+            
+            <br><br>
+
+            <input
+            type="submit">
+        </form>
+
+        <p>Don't have an account? <a href="/register">Register</a></p>
+    </div>
+</body>
+</html>
