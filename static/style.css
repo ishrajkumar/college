@@ -1,0 +1,14 @@
+body{
+    background: ghostwhite;
+}
+
+h1{
+    color:red;
+}
+
+.box{
+    border: 2px solid black;
+    padding: 20px;
+    margin: 15px;
+    background: lightyellow;
+}
