@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Users Explorer — JSON Console</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-gradient-1: rgba(37, 99, 235, 0.16);
+            --bg-gradient-2: rgba(16, 185, 129, 0.10);
+            --surface: rgba(15, 23, 42, 0.82);
+            --surface-elevated: #111827;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(148, 163, 184, 0.16);
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.35);
+            --emerald: #10b981;
+            --emerald-bg: rgba(16, 185, 129, 0.14);
+            --amber: #f59e0b;
+            --amber-bg: rgba(245, 158, 11, 0.14);
+            --json-key: #7dd3fc;
+            --json-str: #86efac;
+            --json-num: #fde047;
+            --json-null: #f472b6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 12% 10%, var(--bg-gradient-1), transparent 45%),
+                radial-gradient(circle at 88% 18%, var(--bg-gradient-2), transparent 40%);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 48px;
+        }
+
+        /* Top Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(14px);
+            background-color: rgba(9, 13, 22, 0.78);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .method-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background-color: var(--emerald-bg);
+            color: var(--emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.05em;
+        }
+
+        .route-title {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background-color: rgba(30, 41, 59, 0.75);
+            color: var(--text);
+            transition: all 0.18s ease;
+        }
+
+        .btn:hover {
+            background-color: rgba(51, 65, 85, 0.9);
+            border-color: rgba(148, 163, 184, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+            border-color: #2563eb;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1140px;
+            margin: 30px auto 0;
+            padding: 0 20px;
+        }
+
+        /* Hero Header */
+        .hero {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 6px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .meta-pills {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .meta-pill {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .meta-pill strong {
+            color: var(--text);
+        }
+
+        /* Mode Switcher */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .tabs {
+            display: inline-flex;
+            background-color: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border);
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .search-input {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            min-width: 240px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-input::placeholder {
+            color: #64748b;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 18px;
+        }
+
+        .user-card {
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.55) 0%, rgba(15, 23, 42, 0.88) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .user-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(59, 130, 246, 0.45);
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .user-id {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            color: var(--muted);
+            background-color: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border);
+            padding: 3px 9px;
+            border-radius: 7px;
+        }
+
+        .role-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .role-admin {
+            background-color: var(--amber-bg);
+            color: var(--amber);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .role-user {
+            background-color: var(--emerald-bg);
+            color: var(--emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .user-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .kv-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.88rem;
+        }
+
+        .kv-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .kv-key {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .kv-val {
+            font-weight: 500;
+            color: #e2e8f0;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        /* JSON Viewer Panel */
+        .json-panel {
+            display: none;
+            background-color: #0b101b;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4);
+        }
+
+        .json-panel.active {
+            display: block;
+        }
+
+        .json-header {
+            background-color: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .json-label {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        pre {
+            padding: 20px;
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.86rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 44px 20px;
+            color: var(--muted);
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                padding: 12px 16px;
+            }
+
+            .hero h1 {
+                font-size: 1.4rem;
+            }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-wrap">
+            <span class="method-pill">GET</span>
+            <span class="route-title">/api/users</span>
+        </div>
+
+        <div class="top-actions">
+            <button type="button" class="btn btn-primary" id="copyJsonBtn">Copy JSON</button>
+            <a href="/dashboard" class="btn">← Dashboard</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div>
+                <h1>API Users Payload</h1>
+                <p>Structured payload view for authorized administrator inspection</p>
+            </div>
+            <div class="meta-pills">
+                <span class="meta-pill">Status: <strong>200 OK</strong></span>
+                <span class="meta-pill">Records: <strong id="recordCount">{{ users|length }}</strong></span>
+            </div>
+        </section>
+
+        <div class="toolbar">
+            <div class="tabs">
+                <button type="button" class="tab-btn active" id="cardsTabBtn">Payload Cards</button>
+                <button type="button" class="tab-btn" id="jsonTabBtn">Raw JSON</button>
+            </div>
+
+            <input
+                type="text"
+                class="search-input"
+                id="filterInput"
+                placeholder="Filter by name, city, email, or role..."
+            >
+        </div>
+
+        <section class="cards-grid" id="cardsGrid">
+            {% for u in api_users %}
+            <article
+                class="user-card"
+                data-search="{{ (u['id']|string ~ ' ' ~ u['name'] ~ ' ' ~ u['city'] ~ ' ' ~ (u['email'] or '') ~ ' ' ~ u['role'])|lower }}"
+            >
+                <div class="card-top">
+                    <span class="user-id">#{{ u['id'] }}</span>
+                    <span class="role-badge {{ 'role-admin' if u['role'] == 'admin' else 'role-user' }}">
+                        {{ u['role'] }}
+                    </span>
+                </div>
+
+                <div class="user-name">{{ u['name'] }}</div>
+
+                <div class="kv-list">
+                    <div class="kv-row">
+                        <span class="kv-key">age</span>
+                        <span class="kv-val">{{ u['age'] }}</span>
+                    </div>
+                    <div class="kv-row">
+                        <span class="kv-key">city</span>
+                        <span class="kv-val">{{ u['city'] }}</span>
+                    </div>
+                    {% if u.get('email') %}
+                    <div class="kv-row">
+                        <span class="kv-key">email</span>
+                        <span class="kv-val">{{ u['email'] }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="kv-row">
+                        <span class="kv-key">created_at</span>
+                        <span class="kv-val">{{ u['created_at'] }}</span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+
+        <div class="empty-msg" id="emptyState" style="display: none;">
+            No matching records found for your filter.
+        </div>
+
+        <section class="json-panel" id="jsonPanel">
+            <div class="json-header">
+                <span class="json-label">application/json</span>
+                <span class="json-label">Formatted Response</span>
+            </div>
+            <pre id="jsonOutput"></pre>
+        </section>
+    </main>
+
+    <script>
+        const rawUsers = {{ users | tojson }};
+        const jsonOutput = document.getElementById("jsonOutput");
+        const copyJsonBtn = document.getElementById("copyJsonBtn");
+        const cardsTabBtn = document.getElementById("cardsTabBtn");
+        const jsonTabBtn = document.getElementById("jsonTabBtn");
+        const cardsGrid = document.getElementById("cardsGrid");
+        const jsonPanel = document.getElementById("jsonPanel");
+        const filterInput = document.getElementById("filterInput");
+        const emptyState = document.getElementById("emptyState");
+        const recordCount = document.getElementById("recordCount");
+
+        const formattedJson = JSON.stringify(rawUsers, null, 2);
+        jsonOutput.textContent = formattedJson;
+
+        cardsTabBtn.addEventListener("click", () => {
+            cardsTabBtn.classList.add("active");
+            jsonTabBtn.classList.remove("active");
+            cardsGrid.style.display = "grid";
+            jsonPanel.classList.remove("active");
+            applyFilter();
+        });
+
+        jsonTabBtn.addEventListener("click", () => {
+            jsonTabBtn.classList.add("active");
+            cardsTabBtn.classList.remove("active");
+            cardsGrid.style.display = "none";
+            emptyState.style.display = "none";
+            jsonPanel.classList.add("active");
+        });
+
+        function applyFilter() {
+            const q = filterInput.value.trim().toLowerCase();
+            const cards = cardsGrid.querySelectorAll(".user-card");
+            let visible = 0;
+
+            cards.forEach((card) => {
+                const hay = card.getAttribute("data-search") || "";
+                const match = !q || hay.includes(q);
+                card.style.display = match ? "" : "none";
+                if (match) visible++;
+            });
+
+            recordCount.textContent = visible;
+            if (cardsTabBtn.classList.contains("active")) {
+                emptyState.style.display = visible === 0 ? "block" : "none";
+            }
+        }
+
+        filterInput.addEventListener("input", applyFilter);
+
+        copyJsonBtn.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(formattedJson);
+                const prev = copyJsonBtn.textContent;
+                copyJsonBtn.textContent = "Copied ✓";
+                setTimeout(() => {
+                    copyJsonBtn.textContent = prev;
+                }, 1500);
+            } catch {
+                copyJsonBtn.textContent = "Copy Failed";
+            }
+        });
+    </script>
+</body>
+</html>

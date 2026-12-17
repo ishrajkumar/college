@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Users — Admin Directory</title>
+    <style>
+        :root {
+            --bg-top: #eef2ff;
+            --bg-bottom: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --danger: #b91c1c;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --success: #15803d;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navbar */
+        .topbar {
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.08rem;
+        }
+
+        .admin-tag {
+            background-color: #dbeafe;
+            color: var(--primary);
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .back-link {
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+            background-color: #f1f5f9;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .back-link:hover {
+            background-color: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 1120px;
+            margin: 32px auto;
+            padding: 0 20px;
+        }
+
+        /* Flash Messages */
+        .flash-list {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .error,
+        .success {
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 12px 16px;
+            border-radius: 10px;
+        }
+
+        .error {
+            color: var(--danger);
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+        }
+
+        .success {
+            color: var(--success);
+            background-color: var(--success-bg);
+            border: 1px solid var(--success-border);
+        }
+
+        /* Table Card */
+        .table-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow:
+                0 16px 32px -12px rgba(15, 23, 42, 0.06),
+                0 4px 10px -2px rgba(15, 23, 42, 0.03);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 22px 26px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-header h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .table-header p {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .count-pill {
+            background-color: #f1f5f9;
+            color: var(--text);
+            border: 1px solid var(--border);
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.92rem;
+        }
+
+        thead {
+            background-color: #f8fafc;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            padding: 13px 18px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .id-cell {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .name-cell {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .email-cell {
+            color: #334155;
+        }
+
+        /* Role Badges */
+        .role-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .role-admin {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .role-user {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+
+        .date-cell {
+            font-size: 0.86rem;
+            color: var(--muted);
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                padding: 12px 16px;
+            }
+
+            .table-header {
+                padding: 18px 18px;
+            }
+
+            th, td {
+                padding: 12px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span>Admin Console</span>
+            <span class="admin-tag">Users</span>
+        </div>
+
+        <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+    </header>
+
+    <main class="container">
+        {% set flashes = get_flashed_messages(with_categories=true) %}
+        {% if flashes %}
+            <div class="flash-list">
+                {% for category, msg in flashes %}
+                    <p class="{{ category }}">{{ msg }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="table-card">
+            <div class="table-header">
+                <div>
+                    <h2>All Users</h2>
+                    <p>Registered accounts directory with role and creation timestamps</p>
+                </div>
+                <span class="count-pill">Total: {{ users|length }}</span>
+            </div>
+
+            {% if users %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>City</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td class="id-cell">#{{ user['id'] }}</td>
+                                <td class="name-cell">{{ user['name'] }}</td>
+                                <td>{{ user['age'] }}</td>
+                                <td>{{ user['city'] }}</td>
+                                <td class="email-cell">{{ user['email'] }}</td>
+                                <td>
+                                    <span class="role-badge {{ 'role-admin' if user['role'] == 'admin' else 'role-user' }}">
+                                        {{ user['role'] }}
+                                    </span>
+                                </td>
+                                <td class="date-cell">{{ user['created_at'] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">No registered users found.</div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
